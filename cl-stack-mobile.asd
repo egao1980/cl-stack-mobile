@@ -1,7 +1,7 @@
 (defsystem "cl-stack-mobile"
   :version "0.1.0"
   :description "cl-stack mobile toolchain: pinned cross ECL (android / ios-sim / wasm), mobile subset manifest, static-FFI path"
-  :author "egao1980"
+  :author "Nikolai Matiushev"
   :license "MIT"
   :depends-on ()
   :serial t
