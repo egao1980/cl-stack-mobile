@@ -24,7 +24,7 @@ jobs:
             os: ubuntu-latest
             script: build-ecl-android.sh
           - target: ios-sim-arm64
-            os: macos-14
+            os: macos-latest
             script: build-ecl-ios-sim.sh
     name: ${{ matrix.target }}
     runs-on: ${{ matrix.os }}
@@ -38,7 +38,11 @@ jobs:
         run: |
           if [[ "$RUNNER_OS" == Linux ]]; then
             sudo apt-get update -qq
-            sudo apt-get install -y --no-install-recommends build-essential libgmp-dev qemu-user-static
+            sudo apt-get install -y --no-install-recommends build-essential libgmp-dev
+            if [[ "${{ matrix.target }}" == android-arm64 ]]; then
+              sudo apt-get install -y --no-install-recommends qemu-user
+              qemu-aarch64 --version
+            fi
           else
             brew list gmp >/dev/null 2>&1 || brew install gmp
             sudo xcode-select -s /Applications/Xcode.app
@@ -89,7 +93,7 @@ jobs:
       matrix:
         include:
           - { target: host, os: ubuntu-latest }
-          - { target: host, os: macos-14 }
+          - { target: host, os: macos-latest }
           - { target: android-arm64, os: ubuntu-latest }
     name: static-ffi ${{ matrix.target }} (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
@@ -104,7 +108,11 @@ jobs:
           if [[ "$RUNNER_OS" == Linux ]]; then
             sudo apt-get update -qq
             sudo apt-get install -y --no-install-recommends build-essential cmake libgmp-dev libffi-dev \
-              libsqlite3-dev libuv1-dev qemu-user-static
+              libsqlite3-dev libuv1-dev
+            if [[ "${{ matrix.target }}" == android-arm64 ]]; then
+              sudo apt-get install -y --no-install-recommends qemu-user
+              qemu-aarch64 --version
+            fi
           else
             brew install gmp sqlite libuv
           fi
